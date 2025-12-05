@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# macOS / OS
+.DS_Store
+
+# Models
+models/*.pkl
+models/*.joblib
+models/*.pt
+
+# Docker
+*.log

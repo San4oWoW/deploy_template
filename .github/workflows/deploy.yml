@@ -1,0 +1,37 @@
+name: Model Deployment
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE="ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          echo "Building image ${IMAGE}"
+          docker build -t "${IMAGE}" .
+          echo "Pushing image ${IMAGE}"
+          docker push "${IMAGE}"
+
+      - name: Deploy via API
+        run: |
+          IMAGE="ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          curl -X POST https://api.cloudprovider/deploy \
+            -H "Authorization: Bearer ${{ secrets.CLOUD_TOKEN }}" \
+            -d "image=${IMAGE}&model_version=${{ secrets.MODEL_VERSION }}"
+
+      - name: Health check
+        run: |
+          # здесь должен быть URL задеплоенного сервиса
+          curl -f https://your-app/health
