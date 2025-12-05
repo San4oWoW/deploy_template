@@ -1,0 +1,33 @@
+services:
+  ml-service-blue:
+    build: .
+    container_name: ml-service-blue
+    environment:
+      - MODEL_VERSION=v1.0.0
+      - MODEL_PATH=/app/models/model_v1.pkl
+    volumes:
+      - ./models:/app/models:ro
+    expose:
+      - "8080"
+
+  ml-service-green:
+    build: .
+    container_name: ml-service-green
+    environment:
+      - MODEL_VERSION=v1.1.0
+      - MODEL_PATH=/app/models/model_v2.pkl
+    volumes:
+      - ./models:/app/models:ro
+    expose:
+      - "8080"
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-blue-green
+    depends_on:
+      - ml-service-blue
+      - ml-service-green
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8082:80"

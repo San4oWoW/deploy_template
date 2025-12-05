@@ -53,7 +53,6 @@ model = load_model()
 
 @app.get("/health")
 def health():
-    """Проба жизни сервиса и версия модели."""
     return {
         "status": "ok",
         "version": MODEL_VERSION,
